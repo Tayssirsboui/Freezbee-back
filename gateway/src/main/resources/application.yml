@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: gateway
+  config:
+    import: optional:configserver:http://localhost:8888
+
+  cloud:
+    gateway:
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:4200"
+            allowedMethods:
+              - "*"
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
+      routes:
+        - id: catalogue-service
+          uri: lb://CATALOGUE-SERVICE
+          predicates:
+            - Path=/catalogue/ingredients/**, /catalogue/modeles/**, /catalogue/modele-ingredients/**
+          filters:
+            - StripPrefix=0
+
+        - id: production-service
+          uri: lb://PRODUCTION-SERVICE
+          predicates:
+            - Path=/production/procedes/**, /production/etapes/**
+          filters:
+            - StripPrefix=0
+
+        - id: user-service
+          uri: lb://USER-SERVICE
+          predicates:
+            - Path=/auth/**, /users/**
+          filters:
+            - StripPrefix=0
+
+
+server:
+  port: 8222
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

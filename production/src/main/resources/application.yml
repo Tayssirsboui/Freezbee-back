@@ -1,0 +1,27 @@
+server:
+  port: 5300   # port diff�rent de catalogue-service
+
+spring:
+  application:
+    name: production-service   # nom sous lequel Eureka va l'enregistrer
+  config:
+    import: optional:configserver:http://localhost:8888  # si tu as un Config Server
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/production_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC
+    username: root
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database: mysql
+    database-platform: org.hibernate.dialect.MySQL8Dialect
+    show-sql: true
+
+# Eureka Client
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
